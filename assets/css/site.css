@@ -196,3 +196,41 @@ html { scroll-padding-top: var(--anchor-header-height, 87px); }
 /* Legal documents */
 .legal-header{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:78px;padding-block:12px}.legal-nav{display:flex;align-items:center;gap:18px;font-size:13px;font-weight:700}.legal-hero{background:#686e75;color:#fff;padding:clamp(40px,6vw,82px) 0;border-bottom:5px solid var(--accent)}.legal-hero h1{font-size:clamp(30px,5vw,58px);line-height:1.05;letter-spacing:-.04em;max-width:1000px;overflow-wrap:anywhere}.legal-hero p:last-child{margin-top:18px;color:#f2f3f4}.legal-body{max-width:960px;padding-block:clamp(36px,6vw,80px)}.legal-body article{background:white;border:1px solid var(--line);padding:clamp(20px,4vw,48px);overflow-wrap:anywhere}.legal-body h2{font-size:clamp(19px,2.4vw,27px);letter-spacing:-.025em;line-height:1.22;margin:28px 0 12px}.legal-body h2:first-child{margin-top:0}.legal-body p{font-size:16px;line-height:1.75;margin-bottom:12px}.legal-body a{color:#a51d2c;text-decoration:underline;text-underline-offset:3px}.legal-related{display:flex;flex-wrap:wrap;gap:12px 25px;margin-top:25px;font-size:14px;font-weight:700}.legal-page .footer-bottom{flex-wrap:wrap;gap:12px}.legal-page .brand{min-width:0}.legal-page .brand-copy small{white-space:normal}@media(max-width:600px){.legal-header{flex-wrap:wrap;gap:10px;min-height:0}.legal-nav{gap:14px}.legal-nav .btn{min-height:38px;white-space:normal}.legal-page .container{width:calc(100% - 32px)}.legal-body article{padding:20px}.legal-body p{font-size:15px}}
 #ips-consent-field a{color:inherit;text-decoration:underline;text-underline-offset:2px}#ips-consent-field label{line-height:1.5}#ips-consent{accent-color:var(--accent)}
+
+
+/* Enquiry form: separate consent and legal documents. */
+#request-form .ips-consent-panel {
+  margin: 16px 0 12px; padding: 14px 15px 12px;
+  background: #f7f5f5; border: 1px solid #e4dcde; border-radius: 8px;
+  color: #262a30; min-width: 0;
+}
+#request-form .ips-consent-label {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; line-height: 1.55; font-weight: 400; cursor: pointer;
+}
+#request-form .ips-consent-label span { min-width: 0; overflow-wrap: anywhere; }
+#request-form #ips-consent {
+  appearance: auto; accent-color: #b12430; width: 18px; height: 18px;
+  flex: 0 0 18px; margin: 2px 0 0; cursor: pointer;
+}
+#request-form .ips-consent-links {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px;
+  border-top: 1px solid #e4dcde; margin-top: 12px; padding-top: 11px;
+}
+#request-form .ips-consent-links a {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
+  padding: 6px 9px; border: 1px solid #d9c5c8; border-radius: 6px;
+  background: #fffafa; color: #95232d; font-size: 12px; font-weight: 650;
+  line-height: 1.4; text-decoration: none; transition: background .18s, border-color .18s;
+}
+#request-form .ips-consent-links a svg { width: 15px; height: 15px; flex: 0 0 15px; }
+#request-form .ips-consent-links a span { overflow-wrap: anywhere; }
+#request-form .ips-consent-links a:hover { background: #f6e8ea; border-color: #b12430; }
+#request-form .ips-consent-links a:focus-visible, #request-form #ips-consent:focus-visible {
+  outline: 2px solid #a92532; outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  #request-form .ips-consent-panel { padding: 12px; }
+  #request-form .ips-consent-label { font-size: 13px; }
+  #request-form .ips-consent-links a { min-height: 36px; }
+}
