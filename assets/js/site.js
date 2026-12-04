@@ -70,7 +70,7 @@
     showDialog(message);
   }));
 
-  // Future analytics: event names only, never transmit form data. No tracker installed.
+  // Analytics: allowlisted event names only, never transmit form data.
   const track = (name, details = {}) => { if (typeof window.ipsAnalytics === 'function') window.ipsAnalytics(name, details); };
   document.querySelectorAll('[data-cta]').forEach(link => link.addEventListener('click', () => track('cta_click', { placement: link.dataset.cta })));
   const form = document.getElementById('request-form');
@@ -96,7 +96,7 @@
   const policy = legalURL(en ? config.policyEn : config.policyRu);
   const agreement = legalURL(en ? config.consentEn : config.consentRu);
   const mode = config.mode;
-  const ready = endpointOK && (mode === 'test' || (mode === 'live' && policy && agreement));
+  const ready = endpointOK && (mode === 'test' || (mode === 'live' && config.legalApproved === true && policy && agreement));
   submit.disabled = !ready;
   if (ready) {
     form.action = config.endpoint;
@@ -110,7 +110,7 @@
       status.textContent = t('Заполните форму, чтобы отправить запрос.', 'Complete the form to submit your enquiry.');
     }
   } else {
-    status.textContent = t('Отправка пока не подключена.', 'Submission is not available yet.');
+    status.textContent = t('Онлайн-форма временно недоступна. Свяжитесь с нами по телефону или электронной почте.', 'The online form is temporarily unavailable. Please contact us by phone or email.');
   }
   let sending = false;
   status.setAttribute('role', 'status');
@@ -126,6 +126,7 @@
     }
     const body = new URLSearchParams(new FormData(form));
     body.set('response_format', 'ips_json_v1');
+    if (mode === 'live') body.set('consent_version', config.consentVersion || '');
     sending = true;
     submit.disabled = true;
     form.setAttribute('aria-busy', 'true');
@@ -143,6 +144,7 @@
         throw new Error('Unexpected response');
       }
       if (result.ok) {
+        if (mode === 'live') track('enquiry_success');
         form.reset();
         status.textContent = mode === 'test'
           ? t('Тестовая заявка принята. Проверьте почту.', 'Test enquiry accepted. Check the inbox.')
