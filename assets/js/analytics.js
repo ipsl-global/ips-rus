@@ -1,6 +1,6 @@
 /* Optional analytics. Set your public counter ID only after approval. */
 (() => {
-  const ENABLED = false;
+  const ENABLED = true;
   const ID = 114872149; // Public Yandex Metrica counter ID.
   if (!ENABLED || !Number.isSafeInteger(ID) || ID <= 0 || location.hostname !== 'ips-personnel.ru') return;
   const en = document.documentElement.lang === 'en';
@@ -16,7 +16,7 @@
     window.ym.l = Date.now();
     const script = document.createElement('script');
     script.async = true;
-    script.src = 'https://mc.yandex.ru/metrika/tag.js';
+    script.src = 'https://mc.yandex.ru/metrika/tag.js?id='+ID;
     document.head.appendChild(script);
     window.ym(ID, 'init', {webvisor:false, clickmap:false, trackLinks:false, ecommerce:false, accurateTrackBounce:true, disableYtm:true});
   }
