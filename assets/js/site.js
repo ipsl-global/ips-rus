@@ -11,7 +11,29 @@
     document.body.classList.toggle('menu-open', open);
   };
   menuButton.addEventListener('click', () => toggleMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
-  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+  // Match the anchor offset to the actual sticky header, including zoom and wrapping.
+  const header = document.querySelector('.site-header');
+  const updateAnchorOffset = () => {
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--anchor-header-height', height + 'px');
+    return height;
+  };
+  updateAnchorOffset();
+  if ('ResizeObserver' in window) new ResizeObserver(updateAnchorOffset).observe(header);
+  window.addEventListener('resize', updateAnchorOffset);
+  window.addEventListener('load', updateAnchorOffset, {once: true});
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', event => {
+    const hash = a.getAttribute('href');
+    const target = hash && hash.startsWith('#') && document.getElementById(hash.slice(1));
+    toggleMenu(false);
+    if (!target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    // Close the overlay and unlock scrolling before computing the target position.
+    const height = updateAnchorOffset();
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    const top = window.scrollY + target.getBoundingClientRect().top - height;
+    window.scrollTo({top: Math.max(0, Math.ceil(top)), left: 0, behavior: 'instant'});
+  }));
   window.addEventListener('keydown', (event) => { if(event.key === 'Escape') toggleMenu(false); });
   window.addEventListener('resize', () => { if(window.innerWidth > 1080) toggleMenu(false); });
 
@@ -58,7 +80,7 @@
     if (!request.value.trim()) request.value = t('Интересует направление: ','Interested in: ') + service + '. ';
   }));
 
-  // Native HTTPS POST: Google returns an actual result page, not an opaque fetch response.
+  // Submit a simple HTTPS POST and require a readable JSON acknowledgement.
   const config = window.IPS_FORM || {};
   const submit = form.querySelector('button[type=submit]');
   const status = document.getElementById('ips-form-status');
@@ -80,30 +102,64 @@
     form.action = config.endpoint;
     if (mode === 'test') {
       testField.style.display = 'block'; testCode.disabled = false; testCode.required = true;
-      status.textContent = t('Тестовый режим: только вымышленные данные. После отправки откроется страница результата Google.', 'Test mode: fictitious data only. Submission opens a Google result page.');
+      status.textContent = t('Тестовый режим: только вымышленные данные.', 'Test mode: fictitious data only.');
     } else {
       consentField.style.display = 'block'; consent.disabled = false; consent.required = true;
       document.getElementById('ips-policy-link').href = policy;
       document.getElementById('ips-consent-link').href = agreement;
-      status.textContent = t('После отправки откроется страница результата.', 'Submission opens a result page.');
+      status.textContent = t('Заполните форму, чтобы отправить запрос.', 'Complete the form to submit your enquiry.');
     }
   } else {
     status.textContent = t('Отправка пока не подключена.', 'Submission is not available yet.');
   }
   let sending = false;
-  form.addEventListener('submit', event => {
-    if (!ready || sending) { event.preventDefault(); return; }
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!ready || sending) return;
     form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
-    if (!form.checkValidity()) { event.preventDefault(); form.reportValidity(); return; }
+    if (!form.checkValidity()) { form.reportValidity(); return; }
     if (mode === 'test' && !/^[^@\s]+@example\.invalid$/i.test(form.elements.email.value.trim())) {
-      event.preventDefault();
       showDialog(t('Для теста укажи вымышленную почту вида test@example.invalid.', 'Use a fictitious email such as test@example.invalid.'));
       return;
     }
-    sending = true; submit.disabled = true;
+    const body = new URLSearchParams(new FormData(form));
+    body.set('response_format', 'ips_json_v1');
+    sending = true;
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
     status.textContent = t('Отправляем запрос…', 'Submitting enquiry…');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+    try {
+      const response = await fetch(config.endpoint, {
+        method: 'POST', body, mode: 'cors', credentials: 'omit',
+        redirect: 'follow', signal: controller.signal
+      });
+      if (!response.ok) throw new Error('HTTP');
+      const result = await response.json();
+      if (!result || result.protocol !== 'ips_json_v1' || typeof result.ok !== 'boolean' || typeof result.message !== 'string') {
+        throw new Error('Unexpected response');
+      }
+      if (result.ok) {
+        form.reset();
+        status.textContent = mode === 'test'
+          ? t('Тестовая заявка принята. Проверьте почту.', 'Test enquiry accepted. Check the inbox.')
+          : t('Спасибо! Ваша заявка принята.', 'Thank you! Your enquiry has been accepted.');
+      } else {
+        status.textContent = result.message;
+      }
+    } catch (_) {
+      status.textContent = t('Не удалось подтвердить отправку. Письмо могло быть отправлено. Не повторяйте запрос сразу; свяжитесь с нами напрямую.', 'Submission could not be confirmed. The email may have been sent. Do not retry immediately; contact us directly.');
+    } finally {
+      clearTimeout(timeout);
+      sending = false;
+      submit.disabled = !ready;
+      form.removeAttribute('aria-busy');
+    }
   });
-  window.addEventListener('pageshow', () => { sending = false; submit.disabled = !ready; });
+  window.addEventListener('pageshow', () => { if (!sending) submit.disabled = !ready; });
 })();
 
 (() => {
