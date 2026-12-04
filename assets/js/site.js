@@ -58,21 +58,52 @@
     if (!request.value.trim()) request.value = t('Интересует направление: ','Interested in: ') + service + '. ';
   }));
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    form.querySelectorAll('[aria-invalid]').forEach(node => node.removeAttribute('aria-invalid'));
-    const invalid = Array.from(form.querySelectorAll('input,textarea,select')).filter(el => !el.checkValidity());
-    if (invalid.length) {
-      invalid.forEach(el => { if(el.matches('input:not([type="checkbox"]),textarea')) el.setAttribute('aria-invalid', 'true'); });
-      invalid[0].focus();
-      invalid[0].reportValidity();
+  // Native HTTPS POST: Google returns an actual result page, not an opaque fetch response.
+  const config = window.IPS_FORM || {};
+  const submit = form.querySelector('button[type=submit]');
+  const status = document.getElementById('ips-form-status');
+  const testField = document.getElementById('ips-test-field');
+  const testCode = document.getElementById('ips-test-code');
+  const consentField = document.getElementById('ips-consent-field');
+  const consent = document.getElementById('ips-consent');
+  const endpointOK = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(config.endpoint || '');
+  const legalURL = value => {
+    try { const url = new URL(value); return url.protocol === 'https:' && url.origin === location.origin ? url.href : ''; }
+    catch (_) { return ''; }
+  };
+  const policy = legalURL(en ? config.policyEn : config.policyRu);
+  const agreement = legalURL(en ? config.consentEn : config.consentRu);
+  const mode = config.mode;
+  const ready = endpointOK && (mode === 'test' || (mode === 'live' && policy && agreement));
+  submit.disabled = !ready;
+  if (ready) {
+    form.action = config.endpoint;
+    if (mode === 'test') {
+      testField.style.display = 'block'; testCode.disabled = false; testCode.required = true;
+      status.textContent = t('Тестовый режим: только вымышленные данные. После отправки откроется страница результата Google.', 'Test mode: fictitious data only. Submission opens a Google result page.');
+    } else {
+      consentField.style.display = 'block'; consent.disabled = false; consent.required = true;
+      document.getElementById('ips-policy-link').href = policy;
+      document.getElementById('ips-consent-link').href = agreement;
+      status.textContent = t('После отправки откроется страница результата.', 'Submission opens a result page.');
+    }
+  } else {
+    status.textContent = t('Отправка пока не подключена.', 'Submission is not available yet.');
+  }
+  let sending = false;
+  form.addEventListener('submit', event => {
+    if (!ready || sending) { event.preventDefault(); return; }
+    form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+    if (!form.checkValidity()) { event.preventDefault(); form.reportValidity(); return; }
+    if (mode === 'test' && !/^[^@\s]+@example\.invalid$/i.test(form.elements.email.value.trim())) {
+      event.preventDefault();
+      showDialog(t('Для теста укажи вымышленную почту вида test@example.invalid.', 'Use a fictitious email such as test@example.invalid.'));
       return;
     }
-    // Front-end placeholder: the form validates fields but does not send data anywhere yet.
-    showDialog(t('Поля заполнены корректно. Отправка пока не подключена. Заявка не отправлена и не сохранена.','The fields are valid. Submission is not connected yet. Your enquiry has not been sent or stored.'));
-    track('demo_validation_success');
+    sending = true; submit.disabled = true;
+    status.textContent = t('Отправляем запрос…', 'Submitting enquiry…');
   });
-  form.querySelector('button[type=submit]').disabled = false;
+  window.addEventListener('pageshow', () => { sending = false; submit.disabled = !ready; });
 })();
 
 (() => {
