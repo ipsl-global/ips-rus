@@ -1,2 +1,2 @@
-# IPS Group RUS
+# IPSL Group RUS
 
