@@ -35,7 +35,7 @@
   panel.setAttribute('aria-label',t('Настройки аналитики','Analytics settings'));
   panel.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;max-width:560px;margin:auto;background:#fff;color:#242830;border:1px solid #777;border-radius:10px;box-shadow:0 4px 20px #0004;padding:18px;z-index:9999;font:15px/1.5 system-ui';
   const p = document.createElement('p'); p.textContent = t('Разрешить Яндекс Метрику для оценки посещаемости? Без согласия счётчик не загружается. Отказ не влияет на работу сайта.','Allow Yandex Metrica to measure site usage? The counter is not loaded without your permission. Declining does not affect site functionality.');
-  const a = document.createElement('a'); a.href = en ? '/en/privacy.html' : '/privacy.html'; a.textContent = t('Политика обработки данных','Privacy policy'); a.style.color='#92202c';
+  const a = document.createElement('a'); a.href = en ? '/en/privacy.html' : '/privacy.html'; a.textContent = t('Политика обработки данных','Privacy policy'); a.style.color='#b91f30';
   panel.append(p,a,document.createElement('br'));
   for (const [value,label] of [['yes',t('Разрешить','Allow')],['no',t('Отклонить','Decline')]]) {
     const b = document.createElement('button'); b.type='button'; b.textContent=label;
