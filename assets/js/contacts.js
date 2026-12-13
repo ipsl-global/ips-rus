@@ -1,7 +1,7 @@
 window.IPS_CONTACTS = {
   "email": "info-rus@ipsl-global.com",
-  "phoneDisplay": "+7 (915) 014-14-98",
-  "phoneLink": "+79150141498",
+  "phoneDisplay": "+7 (915) 124-80-33",
+  "phoneLink": "+79151248033",
   "addressRu": "123308, г. Москва, вн. тер. г. муниципальный округ Хорошевский, ул. 4-я Магистральная, д. 11, стр. 2, помещ. 1Ц",
   "addressEn": "Unit 1Ts, Bldg. 2, 11 4th Magistralnaya St., Moscow, 123308, Russia",
   "mapQuery": "123308, г. Москва, вн. тер. г. муниципальный округ Хорошевский, ул. 4-я Магистральная, д. 11, стр. 2, помещ. 1Ц",

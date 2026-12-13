@@ -20,7 +20,7 @@
     document.head.appendChild(script);
     window.ym(ID, 'init', {webvisor:false, clickmap:false, trackLinks:false, ecommerce:false, accurateTrackBounce:true, disableYtm:true});
   }
-  const goals = new Set(['cta_click','enquiry_success','contact_email','contact_phone']);
+  const goals = new Set(['cta_click','enquiry_success','contact_email','contact_phone','video_play']);
   window.ipsAnalytics = name => { if (choice === 'yes' && loaded && goals.has(name)) window.ym(ID, 'reachGoal', name); };
   document.addEventListener('click', e => {
     const el = e.target.closest('a[data-contact]');

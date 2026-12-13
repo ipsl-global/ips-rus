@@ -223,3 +223,46 @@ document.querySelectorAll('a[href="#top"]').forEach(link => {
     window.scrollTo({top: 0, left: 0, behavior: reduced ? 'instant' : 'smooth'});
   });
 });
+
+
+// Load the language-specific presentation only after the visitor presses play.
+(() => {
+  const player = document.querySelector('[data-presentation]');
+  if (!player) return;
+  const cover = player.querySelector('.presentation-cover');
+  const video = player.querySelector('video');
+  const status = document.querySelector('.presentation-status');
+  const fallback = document.querySelector('.presentation-fallback');
+  const en = document.documentElement.lang === 'en';
+  let tracked = false;
+  cover.addEventListener('click', () => {
+    status.hidden = true;
+    fallback.hidden = true;
+    cover.hidden = true;
+    video.hidden = false;
+    video.src = video.dataset.src;
+    video.focus();
+    const playback = video.play();
+    if (playback) playback.catch(() => {
+      if (!video.error) {
+        status.textContent = en ? 'Press play in the video player to start.' : 'Для запуска нажмите кнопку воспроизведения в плеере.';
+        status.hidden = false;
+      }
+    });
+  });
+  video.addEventListener('playing', () => {
+    status.hidden = true;
+    if (!tracked && typeof window.ipsAnalytics === 'function') {
+      window.ipsAnalytics('video_play');
+      tracked = true;
+    }
+  });
+  video.addEventListener('error', () => {
+    video.hidden = true;
+    cover.hidden = false;
+    status.textContent = en ? 'The video could not be loaded. Try again or open it directly.' : 'Не удалось загрузить видео. Попробуйте ещё раз или откройте его напрямую.';
+    status.hidden = false;
+    fallback.hidden = false;
+    cover.focus();
+  });
+})();
