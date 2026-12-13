@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Временная превью-заглушка для видеокейса IPSL</title>
+<desc id="desc">Брендированная заглушка для видеокейса о подборе персонала в сфере производства шпона и деревообработки.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e232a"/><stop offset="100%" stop-color="#353b43"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8f1826"/><stop offset="100%" stop-color="#c32739"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect x="0" y="0" width="18" height="900" fill="#b91f30"/>
+<circle cx="800" cy="455" r="82" fill="url(#accent)" stroke="#ffffff" stroke-width="6"/>
+<path d="M770 405 860 455 770 505Z" fill="#fff"/>
+<text x="120" y="146" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="7">IPSL GROUP / ВИДЕОКЕЙС</text>
+<text x="120" y="238" fill="#ffffff" font-family="Arial Narrow, Arial, Helvetica, sans-serif" font-size="88" font-weight="800">ПОДБОР ПЕРСОНАЛА</text>
+<text x="120" y="324" fill="#b91f30" font-family="Arial Narrow, Arial, Helvetica, sans-serif" font-size="88" font-weight="800">ДЛЯ ПРОИЗВОДСТВА ШПОНА</text>
+<text x="120" y="410" fill="#ffffff" font-family="Arial Narrow, Arial, Helvetica, sans-serif" font-size="88" font-weight="800">И ДЕРЕВООБРАБОТКИ</text>
+<text x="120" y="720" fill="#d8dde2" font-family="Arial, Helvetica, sans-serif" font-size="34">Временная превью-заглушка. При необходимости замените этот файл</text>
+<text x="120" y="766" fill="#d8dde2" font-family="Arial, Helvetica, sans-serif" font-size="34">на собственное изображение обложки для видео.</text>
+<rect x="120" y="800" width="420" height="52" rx="2" fill="#b91f30"/>
+<text x="145" y="835" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">СМОТРЕТЬ ВИДЕОКЕЙС IPSL</text>
+</svg>
